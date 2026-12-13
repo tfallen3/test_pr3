@@ -1,0 +1,31 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\cheat\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: f:\ucheb\testirovanit\пр№3
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.14.5
+collecting ... collected 20 items
+
+tests/test_01_auth_and_registration.py::TestRegistrationAndAuth::test_01_registration_page_loads_and_fields_present PASSED [  5%]
+tests/test_01_auth_and_registration.py::TestRegistrationAndAuth::test_02_registration_negative_mismatched_passwords PASSED [ 10%]
+tests/test_01_auth_and_registration.py::TestRegistrationAndAuth::test_03_registration_negative_invalid_email PASSED [ 15%]
+tests/test_01_auth_and_registration.py::TestRegistrationAndAuth::test_04_login_modal_opens_and_switches_to_email PASSED [ 20%]
+tests/test_01_auth_and_registration.py::TestRegistrationAndAuth::test_05_login_negative_invalid_credentials PASSED [ 25%]
+tests/test_01_auth_and_registration.py::TestRegistrationAndAuth::test_06_login_negative_empty_credentials PASSED [ 30%]
+tests/test_02_navigation_and_search.py::TestNavigationAndSearch::test_07_navigation_main_sections_positive[catalog-/catalog] PASSED [ 35%]
+tests/test_02_navigation_and_search.py::TestNavigationAndSearch::test_07_navigation_main_sections_positive[noutbuki-/catalog/section/noutbuki] PASSED [ 40%]
+tests/test_02_navigation_and_search.py::TestNavigationAndSearch::test_07_navigation_main_sections_positive[smartfony-/catalog/section/smartfony-i-gadzhety] PASSED [ 45%]
+tests/test_02_navigation_and_search.py::TestNavigationAndSearch::test_08_navigation_nonexistent_url_negative PASSED [ 50%]
+tests/test_02_navigation_and_search.py::TestNavigationAndSearch::test_09_search_existing_product_positive PASSED [ 55%]
+tests/test_02_navigation_and_search.py::TestNavigationAndSearch::test_10_search_nonexistent_product_negative PASSED [ 60%]
+tests/test_03_catalog_filtering.py::TestCatalogFiltering::test_11_filter_by_valid_price_range_positive PASSED [ 65%]
+tests/test_03_catalog_filtering.py::TestCatalogFiltering::test_12_filter_by_impossible_price_range_negative PASSED [ 70%]
+tests/test_04_cart_and_checkout.py::TestCartAndCheckout::test_13_add_product_to_cart_positive PASSED [ 75%]
+tests/test_04_cart_and_checkout.py::TestCartAndCheckout::test_14_edit_cart_quantity_increase_and_decrease_positive PASSED [ 80%]
+tests/test_04_cart_and_checkout.py::TestCartAndCheckout::test_15_cart_invalid_promocode_negative PASSED [ 85%]
+tests/test_04_cart_and_checkout.py::TestCartAndCheckout::test_16_delete_product_from_cart_positive PASSED [ 90%]
+tests/test_04_cart_and_checkout.py::TestCartAndCheckout::test_17_checkout_step2_form_ready_positive PASSED [ 95%]
+tests/test_04_cart_and_checkout.py::TestCartAndCheckout::test_18_checkout_negative_empty_required_fields PASSED [100%]
+
+======================= 20 passed in 228.12s (0:03:48) ========================
