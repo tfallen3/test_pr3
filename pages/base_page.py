@@ -1,8 +1,11 @@
 """Base Page Object encapsulating Selenium 4 explicit waits, actions, and header controls."""
 from __future__ import annotations
 
+from http import HTTPStatus
 from pathlib import Path
 from typing import List, Tuple
+import urllib.error
+import urllib.request
 
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
@@ -17,6 +20,24 @@ Locator = Tuple[str, str]
 
 class BasePage:
     BASE_URL = "https://tehnomaks.ru"
+
+    HTTP_STATUS_DESCRIPTIONS: dict[int, str] = {
+        200: "OK — Запрос выполнен успешно",
+        301: "Moved Permanently — Ресурс перемещён навсегда",
+        302: "Found — Временное перенаправление",
+        400: "Bad Request — Некорректный запрос",
+        401: "Unauthorized — Требуется авторизация",
+        403: "Forbidden — Доступ запрещён",
+        404: "Not Found — Страница не найдена",
+        405: "Method Not Allowed — Метод не поддерживается",
+        408: "Request Timeout — Истекло время ожидания запроса",
+        410: "Gone — Ресурс удалён",
+        429: "Too Many Requests — Слишком много запросов",
+        500: "Internal Server Error — Внутренняя ошибка сервера",
+        502: "Bad Gateway — Ошибка шлюза",
+        503: "Service Unavailable — Сервис временно недоступен",
+        504: "Gateway Timeout — Превышено время ожидания шлюза",
+    }
 
     # Common header locators
     HEADER_SEARCH_INPUT: Locator = (By.ID, "search-input")
@@ -83,6 +104,43 @@ class BasePage:
 
     def get_body_text(self) -> str:
         return (self.driver.find_element(By.TAG_NAME, "body").text or "").strip()
+
+    def get_http_status_code(self) -> int:
+        """Returns the HTTP status code of the currently loaded page (200, 404, 500, etc.)."""
+        status = self.driver.execute_script(
+            "const entries = performance.getEntriesByType('navigation');"
+            "return entries.length ? entries[0].responseStatus : null;"
+        )
+        if isinstance(status, (int, float)) and not isinstance(status, bool) and status > 0:
+            return int(status)
+
+        # Fallback if the browser does not expose PerformanceNavigationTiming.responseStatus
+        user_agent = self.driver.execute_script("return navigator.userAgent;") or "Mozilla/5.0"
+        req = urllib.request.Request(
+            self.driver.current_url,
+            headers={"User-Agent": user_agent},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return int(resp.status)
+        except urllib.error.HTTPError as err:
+            return int(err.code)
+
+    @classmethod
+    def describe_http_status(cls, status_code: int) -> str:
+        """Returns a human-readable description for any HTTP status code."""
+        if status_code in cls.HTTP_STATUS_DESCRIPTIONS:
+            return cls.HTTP_STATUS_DESCRIPTIONS[status_code]
+        try:
+            status = HTTPStatus(status_code)
+            return f"{status.phrase} — {status.description}"
+        except ValueError:
+            return "Неизвестный HTTP-код ответа"
+
+    def get_http_status_info(self) -> Tuple[int, str]:
+        """Returns a tuple of (status_code, description) for the currently loaded page."""
+        code = self.get_http_status_code()
+        return code, self.describe_http_status(code)
 
     def get_minicart_count(self) -> int:
         try:

@@ -10,26 +10,46 @@ from pages.search_overlay import SearchOverlay
 
 class TestNavigationAndSearch:
     @pytest.mark.parametrize(
-        "section_key,expected_url_part",
+        "section_key,expected_url_part,expected_word",
         [
-            ("catalog", "/catalog"),
-            ("noutbuki", "/catalog/section/noutbuki"),
-            ("smartfony", "/catalog/section/smartfony-i-gadzhety"),
+            ("catalog", "/catalog", "каталог"),
+            ("kompyutery", "/catalog/section/kompyutery-noutbuki-komplektuyshie_po", "компьютеры"),
+            ("noutbuki", "/catalog/section/noutbuki", "ноутбуки"),
+            ("servery", "/catalog/section/servery-i-seti", "серверы"),
+            ("smartfony", "/catalog/section/smartfony-i-gadzhety", "смартфоны"),
+            ("ofisnaya_tehnika", "/catalog/section/ofisnaya-i-torgovaya-tehnika", "офисная"),
+            ("tovary_dlya_doma", "/catalog/section/tovary-dlya-doma", "дома"),
+            ("otdykh", "/catalog/section/otdykh-fitnes-khobbi", "отдых"),
+            ("tv_audio", "/catalog/section/tv-igrovye-pristavki-audio", "аудио"),
+            ("aksessuary", "/catalog/section/aksessuary", "аксессуары"),
+            ("ucenennye", "/catalog/section/ucenennye-tovary", "уцененные"),
         ],
     )
-    def test_07_navigation_main_sections_positive(self, driver, section_key, expected_url_part):
-        """[Позитивный] Переход по основным разделам каталога tehnomaks.ru загружает целевую страницу."""
+    def test_07_navigation_main_sections_positive(
+        self, driver, section_key, expected_url_part, expected_word
+    ):
+        """[Позитивный] Переход по основным разделам каталога tehnomaks.ru загружает целевую страницу с ожидаемым словом."""
         home = HomePage(driver).open_section(section_key)
         assert expected_url_part in driver.current_url
-        assert "404" not in home.get_h1_text()
+        h1_text = home.get_h1_text().lower()
+        assert expected_word.lower() in h1_text, (
+            f"На странице '{driver.current_url}' не найдено подтверждающее слово "
+            f"'{expected_word}' (заголовок h1: '{h1_text}')"
+        )
+        assert "404" not in h1_text
         assert len(driver.title) > 0
         time.sleep(1.0)
 
-    def test_08_navigation_nonexistent_url_negative(self, driver):
-        """[Негативный] Переход по несуществующему адресу отображает страницу 404."""
+    def test_08_navigation_nonexistent_url_negative(self, driver, capsys):
+        """[Негативный] Переход по несуществующему адресу возвращает HTTP-код ошибки (4xx/5xx) с выводом кода и описания."""
         home = HomePage(driver).open("/nonexistent-qa-section-404")
-        text = (home.get_h1_text() + " " + home.get_body_text()).lower()
-        assert "404" in text or "не найдена" in text
+        status_code, status_description = home.get_http_status_info()
+        with capsys.disabled():
+            print(f"\n[HTTP {status_code}] {status_description} ({driver.current_url})")
+        assert 400 <= status_code < 600, (
+            f"Ожидался HTTP-код ошибки (4xx/5xx) для '{driver.current_url}', "
+            f"но получен HTTP {status_code}: {status_description}"
+        )
 
     def test_09_search_existing_product_positive(self, driver, screenshots_dir):
         """[Позитивный] Поиск по запросу «ноутбук» возвращает релевантные товары в оверлее поиска."""

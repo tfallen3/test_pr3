@@ -7,10 +7,16 @@ from .base_page import BasePage
 class HomePage(BasePage):
     SECTION_URLS = {
         "catalog": "/catalog",
+        "kompyutery": "/catalog/section/kompyutery-noutbuki-komplektuyshie_po",
         "noutbuki": "/catalog/section/noutbuki",
-        "smartfony": "/catalog/section/smartfony-i-gadzhety",
         "servery": "/catalog/section/servery-i-seti",
+        "smartfony": "/catalog/section/smartfony-i-gadzhety",
+        "ofisnaya_tehnika": "/catalog/section/ofisnaya-i-torgovaya-tehnika",
+        "tovary_dlya_doma": "/catalog/section/tovary-dlya-doma",
+        "otdykh": "/catalog/section/otdykh-fitnes-khobbi",
+        "tv_audio": "/catalog/section/tv-igrovye-pristavki-audio",
         "aksessuary": "/catalog/section/aksessuary",
+        "ucenennye": "/catalog/section/ucenennye-tovary",
     }
 
     def open_home(self) -> "HomePage":
