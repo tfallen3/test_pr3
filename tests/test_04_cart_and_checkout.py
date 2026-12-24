@@ -76,7 +76,7 @@ class TestCartAndCheckout:
 
         # Fill contact fields without submitting a real production order
         cart.fill_guest_checkout_fields(
-            name="Иванов Алексей Александрович",
+            name="Иванов Александр Александрович",
             phone="9001234567",
             email="qa.student@example.com",
         )

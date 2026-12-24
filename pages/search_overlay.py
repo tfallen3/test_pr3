@@ -25,7 +25,16 @@ class SearchOverlay(BasePage):
         inp.send_keys(Keys.BACKSPACE)
         inp.send_keys(query)
         self.find_present(self.MODAL_ROOT, timeout=10)
-        time.sleep(2.5)
+        try:
+            self.wait.until(
+                lambda d: any(
+                    marker in (d.find_element(*self.MODAL_ROOT).text or "").lower()
+                    for marker in ("показать все результаты", "ничего не найдено")
+                )
+            )
+        except Exception:
+            pass
+        time.sleep(0.5)
         return self
 
     def get_modal_text(self) -> str:

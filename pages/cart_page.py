@@ -30,6 +30,8 @@ class CartPage(BasePage):
 
     # Checkout step transition & Step 2 form
     CONTINUE_CHECKOUT_BTN: Locator = (By.XPATH, "//*[contains(text(),'Продолжить оформление')]")
+    DELIVERY_PICKUP_TAB: Locator = (By.XPATH, "//*[normalize-space(text())='Самовывоз']")
+    DELIVERY_COURIER_TAB: Locator = (By.XPATH, "//*[normalize-space(text())='Доставка курьером']")
     GUEST_NAME_INPUT: Locator = (By.CSS_SELECTOR, "input[name='guest_name']")
     GUEST_PHONE_INPUT: Locator = (By.CSS_SELECTOR, "input[name='guest_phone']")
     GUEST_EMAIL_INPUT: Locator = (By.CSS_SELECTOR, "input[name='guest_mail']")
@@ -99,6 +101,13 @@ class CartPage(BasePage):
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
         self.driver.execute_script("arguments[0].click();", btn)
         self.find_visible(self.GUEST_NAME_INPUT, timeout=10)
+        if not self.is_visible(self.PLACE_ORDER_BTN, timeout=5):
+            for tab in (self.DELIVERY_PICKUP_TAB, self.DELIVERY_COURIER_TAB):
+                els = self.find_all(tab)
+                if els:
+                    self.driver.execute_script("arguments[0].click();", els[0])
+                    if self.is_visible(self.PLACE_ORDER_BTN, timeout=5):
+                        break
         time.sleep(0.8)
 
     def fill_guest_checkout_fields(self, name: str, phone: str, email: str) -> None:
