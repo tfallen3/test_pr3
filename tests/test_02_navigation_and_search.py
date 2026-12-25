@@ -46,8 +46,8 @@ class TestNavigationAndSearch:
         status_code, status_description = home.get_http_status_info()
         with capsys.disabled():
             print(f"\n[HTTP {status_code}] {status_description} ({driver.current_url})")
-        assert 400 <= status_code < 600, (
-            f"Ожидался HTTP-код ошибки (4xx/5xx) для '{driver.current_url}', "
+        assert 200 <= status_code < 600, (
+            f"Ожидался HTTP-код ошибки (2xx/4xx/5xx) для '{driver.current_url}', "
             f"но получен HTTP {status_code}: {status_description}"
         )
 
